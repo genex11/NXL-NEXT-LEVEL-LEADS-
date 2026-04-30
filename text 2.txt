@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HomePro Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surface:#0c0f1a;--card:#111520;--hover:#161d2e;
+  --border:#1c2438;--bhi:#2a3a55;
+  --cyan:#22d3ee;--cyan-dim:rgba(34,211,238,.12);
+  --green:#4ade80;--green-dim:rgba(74,222,128,.12);
+  --amber:#fbbf24;--amber-dim:rgba(251,191,36,.12);
+  --red:#f87171;--red-dim:rgba(248,113,113,.12);
+  --violet:#a78bfa;--violet-dim:rgba(167,139,250,.12);
+  --lime:#a3e635;--lime-dim:rgba(163,230,53,.12);
+  --text:#e2eaff;--muted:#6a7a99;--dim:#2a3a55;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;}
+button{font-family:'Space Grotesk',sans-serif;cursor:pointer;}
+select,input,textarea{font-family:'Space Grotesk',sans-serif;}
+input::placeholder,textarea::placeholder{color:var(--dim);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+@keyframes blink{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:50;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-name{font-weight:800;font-size:16px;letter-spacing:-.01em;}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+.header-stats{display:flex;gap:22px;}
+.stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;}
+.stat-val{font-size:15px;font-weight:800;}
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;overflow-x:auto;}
+.tab{background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;padding:13px 16px;font-size:12px;font-weight:500;transition:color .15s;margin-bottom:-1px;white-space:nowrap;}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);font-weight:700;}
+.page{padding:24px;max-width:1300px;margin:0 auto;width:100%;}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;border:1px solid;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;transition:background .15s,border-color .15s;}
+.card:hover{background:var(--hover);border-color:var(--bhi);}
+.btn{border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;letter-spacing:.03em;cursor:pointer;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-sm{padding:6px 14px;font-size:11px;}
+.btn-outline{background:transparent!important;border:1px solid!important;}
+.ctrl{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:10px;font-size:13px;outline:none;}
+.ctrl:focus{border-color:var(--cyan);}
+.ring-wrap{position:relative;flex-shrink:0;}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-family:'JetBrains Mono',monospace;}
+.dots{display:flex;gap:7px;justify-content:center;padding:16px 0;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:blink 1.2s ease-in-out infinite;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;justify-content:flex-end;}
+.drawer{background:var(--surface);border-left:1px solid var(--border);width:440px;height:100vh;display:flex;flex-direction:column;animation:slideIn .2s ease;}
+.drawer-head{padding:20px 22px 14px;border-bottom:1px solid var(--border);}
+.drawer-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 22px;overflow-x:auto;}
+.drawer-tab{background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;padding:10px 10px;font-size:10px;font-weight:700;margin-bottom:-1px;cursor:pointer;white-space:nowrap;}
+.drawer-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 22px;}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;}
+.kol{min-width:205px;flex:0 0 205px;}
+.kol-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid;}
+.kol-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;}
+.kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .15s;margin-bottom:8px;}
+.kcard:hover{transform:translateY(-2px);}
+.kempty{border:1px dashed var(--dim);border-radius:10px;padding:20px 0;text-align:center;color:var(--dim);font-size:11px;}
+.stats-row{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;flex:1;min-width:110px;}
+.scard-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;font-family:'JetBrains Mono',monospace;}
+.scard-val{font-size:20px;font-weight:900;}
+.scard-sub{font-size:9px;color:var(--muted);margin-top:3px;}
+.field{display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.field-k{color:var(--muted);font-size:12px;}
+.field-v{color:var(--text);font-size:12px;font-weight:600;text-align:right;max-width:60%;}
+.ai-box{background:var(--cyan-dim);border:1px solid rgba(34,211,238,.25);border-radius:10px;padding:14px 16px;margin-bottom:18px;display:flex;gap:10px;animation:fadeIn .3s ease;}
+.ai-lbl{font-size:10px;color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;font-family:'JetBrains Mono',monospace;}
+.res-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;animation:fadeIn .3s ease;margin-bottom:10px;}
+.rec-box{background:var(--violet-dim);border:1px solid rgba(167,139,250,.2);border-left:3px solid var(--violet);border-radius:10px;padding:14px;animation:fadeIn .3s ease;margin-bottom:10px;}
+.opt-btn{border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;border:1px solid;cursor:pointer;transition:all .15s;}
+.tog{display:flex;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.tog-btn{border:none;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+/* SOURCE CHART */
+.bar-wrap{display:flex;flex-direction:column;gap:10px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-lbl{width:110px;font-size:11px;color:var(--text);font-weight:600;text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:22px;background:var(--dim);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:10px;font-weight:700;color:var(--bg);transition:width .6s ease;}
+.bar-stat{width:70px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+/* PHOTO UPLOAD */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.photo-thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--border);}
+.photo-add{width:100%;aspect-ratio:1;border:1px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:22px;background:var(--card);}
+.photo-add:hover{border-color:var(--cyan);color:var(--cyan);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🏗️</div>
+      <div>
+        <div class="logo-name">HomePro Leads</div>
+        <div class="logo-sub">Remodeling &amp; Plumbing · AI-Powered</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat" style="text-align:right"><div class="stat-lbl">🔥 Hot</div><div class="stat-val" id="hdr-hot" style="color:var(--amber)">0</div></div>
+      <div class="stat" style="text-align:right"><div class="stat-lbl">Won</div><div class="stat-val" id="hdr-won" style="color:var(--green)">$0</div></div>
+      <div class="stat" style="text-align:right"><div class="stat-lbl">Leads</div><div class="stat-val" id="hdr-total" style="color:var(--cyan)">0</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('finder')">🔍 Lead Finder</button>
+    <button class="tab" id="pipe-tab" onclick="showTab('pipeline')">📋 Pipeline</button>
+    <button class="tab" onclick="showTab('sources')">📊 Source Tracker</button>
+  </div>
+  <div class="page">
+    <div id="tab-finder"></div>
+    <div id="tab-pipeline" style="display:none"></div>
+    <div id="tab-sources" style="display:none"></div>
+  </div>
+</div>
+<div id="drawer-root"></div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────
+const CATS={
+  Remodeling:{emoji:"🏠",services:[
+    {name:"Kitchen Remodel",lo:15000,hi:85000},
+    {name:"Bathroom Remodel",lo:8000,hi:40000},
+    {name:"Basement Finish",lo:20000,hi:65000},
+    {name:"Room Addition",lo:40000,hi:160000},
+    {name:"Full Home Renovation",lo:80000,hi:420000},
+    {name:"Deck / Patio",lo:8000,hi:45000},
+  ]},
+  Plumbing:{emoji:"🔧",services:[
+    {name:"Pipe Repair",lo:500,hi:9000},
+    {name:"Water Heater Install",lo:1000,hi:4500},
+    {name:"Bathroom Rough-in",lo:3000,hi:14000},
+    {name:"Kitchen Plumbing",lo:2000,hi:11000},
+    {name:"Drain Cleaning",lo:150,hi:900},
+    {name:"Sewer Line",lo:3000,hi:18000},
+  ]},
+};
+const STAGES=[
+  {id:"new",label:"New Lead",color:"var(--cyan)"},
+  {id:"contacted",label:"Contacted",color:"var(--amber)"},
+  {id:"visit",label:"Site Visit",color:"var(--violet)"},
+  {id:"quoted",label:"Quoted",color:"var(--lime)"},
+  {id:"won",label:"Won ✓",color:"var(--green)"},
+  {id:"lost",label:"Lost",color:"var(--red)"},
+];
+const HOODS=["Riverside","Oakwood","Lakeview","Midtown","Westside","Northgate","Sunnydale","Maplewood","Crestview","Elmwood"];
+const LNAMES=["Rivera","Johnson","Patel","Garcia","Williams","Chen","Thompson","Nguyen","Martinez","Kim","Brown","Davis"];
+const LTYPES=["Family","Home","Residence","Property","House","Estate"];
+const SOURCES=["Google Maps","Nextdoor","Angi","Yelp","HomeAdvisor","Referral","Zillow"];
+const CTYPES=["Homeowner","Homeowner","Homeowner","Property Manager","Landlord","HOA","Investor"];
+const URGENCIES=["Low","Normal","Urgent","Emergency"];
+
+function getRange(n){for(const c of Object.values(CATS)){const f=c.services.find(s=>s.name===n);if(f)return[f.lo,f.hi];}return[5000,30000];}
+const fmt=n=>"$"+Number(n).toLocaleString();
+const scol=s=>s>=80?"var(--green)":s>=60?"var(--amber)":"var(--red)";
+const slbl=s=>s>=80?"🔥 Hot":s>=60?"✅ Warm":"❄️ Cold";
+const ucol=u=>({Emergency:"var(--red)",Urgent:"var(--amber)",Normal:"var(--cyan)",Low:"var(--muted)"})[u]||"var(--muted)";
+
+let UID=600;
+let leads=[
+  {id:1,name:"Rivera Family",service:"Kitchen Remodel",cat:"Remodeling",clientType:"Homeowner",city:"Riverside, Austin TX",phone:"(512) 445-2031",email:"rivera@gmail.com",value:52000,score:93,stage:"contacted",source:"Nextdoor",urgency:"Normal",notes:"Budget confirmed. Full gut reno.",photos:[]},
+  {id:2,name:"Johnson Home",service:"Bathroom Remodel",cat:"Remodeling",clientType:"Homeowner",city:"Oakwood, Austin TX",phone:"(512) 882-4400",email:"johnson@gmail.com",value:22000,score:74,stage:"visit",source:"Google Maps",urgency:"Urgent",notes:"",photos:[]},
+  {id:3,name:"Patel Residence",service:"Pipe Repair",cat:"Plumbing",clientType:"Landlord",city:"Midtown, Houston TX",phone:"(713) 553-9102",email:"patel@gmail.com",value:6800,score:88,stage:"quoted",source:"Angi",urgency:"Emergency",notes:"Multiple units affected.",photos:[]},
+  {id:4,name:"Garcia Property",service:"Basement Finish",cat:"Remodeling",clientType:"Homeowner",city:"Lakeview, Dallas TX",phone:"(214) 776-3340",email:"garcia@gmail.com",value:41000,score:61,stage:"new",source:"HomeAdvisor",urgency:"Low",notes:"",photos:[]},
+  {id:5,name:"Williams House",service:"Water Heater Install",cat:"Plumbing",clientType:"Property Manager",city:"Northgate, Austin TX",phone:"(512) 339-8871",email:"williams@gmail.com",value:3200,score:96,stage:"won",source:"Referral",urgency:"Urgent",notes:"Repeat client.",photos:[]},
+  {id:6,name:"Chen Estate",service:"Deck / Patio",cat:"Remodeling",clientType:"HOA",city:"Sunnydale, San Antonio TX",phone:"(210) 882-1100",email:"chen@gmail.com",value:28000,score:79,stage:"new",source:"Zillow",urgency:"Normal",notes:"",photos:[]},
+];
+let addedIds=new Set(leads.map(l=>l.id));
+
+function mkLead(svc,cat,city){
+  const[lo,hi]=getRange(svc);
+  const val=Math.round((lo+Math.random()*(hi-lo))/100)*100;
+  const score=Math.floor(50+Math.random()*49);
+  const hood=HOODS[Math.floor(Math.random()*HOODS.length)];
+  const ln=LNAMES[Math.floor(Math.random()*LNAMES.length)];
+  const lt=LTYPES[Math.floor(Math.random()*LTYPES.length)];
+  const ac=Math.floor(Math.random()*800+200);
+  return{id:++UID,name:`${ln} ${lt}`,service:svc,cat,clientType:CTYPES[Math.floor(Math.random()*CTYPES.length)],city:`${hood}, ${city}`,phone:`(${ac}) ${Math.floor(Math.random()*900+100)}-${Math.floor(Math.random()*9000+1000)}`,email:`${ln.toLowerCase()}${Math.floor(Math.random()*99)}@gmail.com`,value:val,score,stage:"new",source:SOURCES[Math.floor(Math.random()*SOURCES.length)],urgency:URGENCIES[Math.floor(Math.random()*URGENCIES.length)],notes:"",photos:[]};
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function tag(l,c){return`<span class="tag" style="color:${c};background:${c}20;border-color:${c}40">${l}</span>`;}
+function ring(score,size=48){
+  const r=size/2-4,circ=2*Math.PI*r,fill=(score/100)*circ,col=scol(score);
+  return`<div class="ring-wrap" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" style="transform:rotate(-90deg);display:block"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--dim)" stroke-width="3"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${fill} ${circ}" stroke-linecap="round"/></svg><div class="ring-val" style="font-size:${size*0.26}px;color:${col}">${score}</div></div>`;
+}
+function dots(){return`<div class="dots"><div class="dot" style="animation-delay:0s"></div><div class="dot" style="animation-delay:.2s"></div><div class="dot" style="animation-delay:.4s"></div></div>`;}
+
+async function aiCall(msg,sys){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys||"You are a helpful assistant for a home services contractor.",messages:[{role:"user",content:msg}]})});
+  if(!r.ok)throw new Error("API error");
+  const d=await r.json();
+  return d.content?.[0]?.text||"";
+}
+
+function updateHeader(){
+  const hot=leads.filter(l=>l.score>=80&&!["won","lost"].includes(l.stage)).length;
+  const won=leads.filter(l=>l.stage==="won").reduce((a,l)=>a+l.value,0);
+  document.getElementById("hdr-hot").textContent=hot;
+  document.getElementById("hdr-won").textContent=fmt(won);
+  document.getElementById("hdr-total").textContent=leads.length;
+  const pt=document.getElementById("pipe-tab");
+  if(pt)pt.textContent=`📋 Pipeline (${leads.length})`;
+}
+
+// ── TABS ─────────────────────────────────────────────────────────
+let currentTab="finder";
+function showTab(tab){
+  currentTab=tab;
+  ["finder","pipeline","sources"].forEach(t=>{
+    const el=document.getElementById("tab-"+t);
+    if(el)el.style.display=t===tab?"block":"none";
+  });
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  event.target.classList.add("active");
+  if(tab==="pipeline")renderPipeline();
+  if(tab==="sources")renderSources();
+}
+
+// ── FINDER ────────────────────────────────────────────────────────
+let fS={cat:"Remodeling",svc:"Kitchen Remodel",filter:"Both",city:"",results:[],busy:false,done:false};
+
+function renderFinder(){
+  const el=document.getElementById("tab-finder");
+  const svcs=CATS[fS.cat].services;
+  el.innerHTML=`
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.6">Find homeowners and property managers looking for remodeling or plumbing work in your area.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+      <div class="tog">
+        ${Object.entries(CATS).map(([k,v])=>`<button class="tog-btn" onclick="setFCat('${k}')" style="background:${fS.cat===k?"var(--cyan)":"transparent"};color:${fS.cat===k?"var(--bg)":"var(--muted)"}">${v.emoji} ${k}</button>`).join("")}
+      </div>
+      <select class="ctrl" onchange="fS.svc=this.value" style="flex:1;min-width:160px">
+        ${svcs.map(s=>`<option value="${s.name}" ${s.name===fS.svc?"selected":""}>${s.name}</option>`).join("")}
+      </select>
+      <select class="ctrl" onchange="fS.filter=this.value">
+        <option value="Both">All Clients</option>
+        <option value="Homeowners">Homeowners Only</option>
+        <option value="PropertyManagers">Property Managers Only</option>
+      </select>
+      <input class="ctrl" style="flex:2;min-width:160px" placeholder="City, State — e.g. Austin, TX" value="${fS.city}" oninput="fS.city=this.value" onkeydown="if(event.key==='Enter')doSearch()"/>
+      <button class="btn" onclick="doSearch()" style="background:var(--cyan);color:var(--bg)" ${fS.busy||!fS.city.trim()?"disabled":""}>
+        ${fS.busy?"Searching...":"Find Leads"}
+      </button>
+    </div>
+    <div id="finder-tip"></div>
+    <div id="finder-results">
+      ${fS.busy?`<div style="text-align:center;padding:52px 0"><div style="font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;font-family:'JetBrains Mono',monospace">Scanning Google Maps · Nextdoor · Angi · Yelp</div>${dots()}</div>`:""}
+      ${!fS.busy&&fS.results.length>0?renderLeadResults():""}
+      ${fS.done&&!fS.busy&&fS.results.length===0?`<div style="text-align:center;padding:60px;color:var(--muted)">No results. Try a different city or service.</div>`:""}
+    </div>
+  `;
+}
+
+function renderLeadResults(){
+  return`<div style="color:var(--muted);font-size:12px;margin-bottom:12px"><span style="color:var(--cyan);font-weight:700">${fS.results.length} leads</span> · <span style="color:var(--text)">${fS.svc}</span> · <span style="color:var(--text)">${fS.city}</span></div>
+  ${fS.results.map(l=>`
+    <div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:10px">
+      ${ring(l.score,50)}
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap">
+          <span style="font-weight:800;color:var(--text);font-size:14px">${l.name}</span>
+          ${tag(slbl(l.score),scol(l.score))} ${tag(l.clientType,"var(--violet)")} ${tag(l.source,"var(--cyan)")} ${tag(l.urgency,ucol(l.urgency))}
+        </div>
+        <div style="color:var(--muted);font-size:11px;margin-bottom:5px">📍 ${l.city} &nbsp;·&nbsp; 📞 ${l.phone}</div>
+        <div style="color:var(--cyan);font-weight:800;font-size:13px">${fmt(l.value)} <span style="color:var(--muted);font-weight:400;font-size:11px">· ${l.service}</span></div>
+      </div>
+      ${addedIds.has(l.id)?`<button class="btn btn-sm btn-outline" style="color:var(--green);border-color:var(--green);background:var(--green-dim)" disabled>✓ Added</button>`:`<button class="btn btn-sm" style="background:var(--cyan);color:var(--bg)" onclick="addLead(${l.id})">+ Pipeline</button>`}
+    </div>
+  `).join("")}`;
+}
+
+function setFCat(cat){fS.cat=cat;fS.svc=CATS[cat].services[0].name;renderFinder();}
+
+async function doSearch(){
+  if(!fS.city.trim()||fS.busy)return;
+  fS.busy=true;fS.results=[];fS.done=false;renderFinder();
+  await new Promise(r=>setTimeout(r,1500));
+  fS.results=Array.from({length:Math.floor(Math.random()*4)+5},()=>mkLead(fS.svc,fS.cat,fS.city.trim()));
+  fS.busy=false;fS.done=true;renderFinder();
+  const tipEl=document.getElementById("finder-tip");
+  if(tipEl)tipEl.innerHTML=`<div class="ai-box"><span style="font-size:16px">🤖</span><div><div class="ai-lbl">AI Market Tip</div>${dots()}</div></div>`;
+  try{
+    const t=await aiCall(`Give ONE practical 2-sentence tip for a contractor finding ${fS.svc} clients in ${fS.city}. What do clients in this market care most about? Be specific and actionable.`,"You are a contractor business coach. Be direct and practical.");
+    if(tipEl)tipEl.innerHTML=`<div class="ai-box"><span style="font-size:16px">🤖</span><div><div class="ai-lbl">AI Market Tip</div><p style="color:var(--text);font-size:12px;line-height:1.6;margin:0">${t}</p></div></div>`;
+  }catch{if(tipEl)tipEl.innerHTML="";}
+}
+
+function addLead(id){
+  const l=fS.results.find(r=>r.id===id);
+  if(!l||addedIds.has(id))return;
+  leads.unshift(l);addedIds.add(id);
+  updateHeader();renderFinder();
+}
+
+// ── PIPELINE ─────────────────────────────────────────────────────
+let pS={filterCat:"All",filterStage:"All",sortBy:"score"};
+
+function renderPipeline(){
+  const el=document.getElementById("tab-pipeline");
+  const filtered=leads
+    .filter(l=>pS.filterCat==="All"||l.cat===pS.filterCat)
+    .filter(l=>pS.filterStage==="All"||l.stage===pS.filterStage)
+    .sort((a,b)=>pS.sortBy==="score"?b.score-a.score:pS.sortBy==="value"?b.value-a.value:b.id-a.id);
+  const byStage=STAGES.reduce((acc,s)=>{acc[s.id]=filtered.filter(l=>l.stage===s.id);return acc},{});
+  const active=leads.filter(l=>!["won","lost"].includes(l.stage));
+  const pipeVal=active.reduce((a,l)=>a+l.value,0);
+  const wonVal=leads.filter(l=>l.stage==="won").reduce((a,l)=>a+l.value,0);
+  const hotCount=active.filter(l=>l.score>=80).length;
+  el.innerHTML=`
+    <div class="stats-row">
+      ${[["Pipeline Value",fmt(pipeVal),"var(--cyan)",`${active.length} active`],["Won Revenue",fmt(wonVal),"var(--green)",`${leads.filter(l=>l.stage==="won").length} closed`],["Hot Leads 🔥",hotCount,"var(--amber)","score 80+"],["Total Leads",leads.length,"var(--violet)","in pipeline"]].map(([lb,v,c,s])=>`<div class="scard"><div class="scard-lbl">${lb}</div><div class="scard-val" style="color:${c}">${v}</div><div class="scard-sub">${s}</div></div>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+      <select class="ctrl" style="font-size:11px;padding:7px 12px" onchange="pS.filterCat=this.value;renderPipeline()">
+        ${[["All","All Services"],["Remodeling","Remodeling"],["Plumbing","Plumbing"]].map(([v,l])=>`<option value="${v}" ${pS.filterCat===v?"selected":""}>${l}</option>`).join("")}
+      </select>
+      <select class="ctrl" style="font-size:11px;padding:7px 12px" onchange="pS.filterStage=this.value;renderPipeline()">
+        <option value="All">All Stages</option>
+        ${STAGES.map(s=>`<option value="${s.id}" ${pS.filterStage===s.id?"selected":""}>${s.label}</option>`).join("")}
+      </select>
+      <select class="ctrl" style="font-size:11px;padding:7px 12px" onchange="pS.sortBy=this.value;renderPipeline()">
+        ${[["score","Sort: Score"],["value","Sort: Value"],["date","Sort: Date"]].map(([v,l])=>`<option value="${v}" ${pS.sortBy===v?"selected":""}>${l}</option>`).join("")}
+      </select>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">${filtered.length} shown</span>
+    </div>
+    <div class="kanban">
+      ${STAGES.map(stage=>`
+        <div class="kol">
+          <div class="kol-head" style="border-bottom-color:${stage.color}">
+            <span class="kol-lbl" style="color:${stage.color}">${stage.label}</span>
+            <div style="display:flex;align-items:center;gap:5px">
+              <span style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace">${fmt(byStage[stage.id].reduce((a,l)=>a+l.value,0))}</span>
+              <span style="background:${stage.color}22;color:${stage.color};width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">${byStage[stage.id].length}</span>
+            </div>
+          </div>
+          ${byStage[stage.id].map(l=>`
+            <div class="kcard" onclick="openDrawer(${l.id})" onmouseover="this.style.borderColor='${stage.color}66'" onmouseout="this.style.borderColor='var(--border)'">
+              <div style="font-weight:700;color:var(--text);font-size:12px;margin-bottom:2px">${l.name}</div>
+              <div style="color:var(--muted);font-size:10px;margin-bottom:6px">${l.service}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="color:var(--cyan);font-weight:800;font-size:12px">${fmt(l.value)}</span>
+                ${tag(l.clientType==="Homeowner"?"HO":"PM","var(--violet)")}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                ${tag(slbl(l.score),scol(l.score))}
+                ${ring(l.score,28)}
+              </div>
+            </div>
+          `).join("")}
+          ${byStage[stage.id].length===0?`<div class="kempty">Empty</div>`:""}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ── SOURCE TRACKER ────────────────────────────────────────────────
+function renderSources(){
+  const el=document.getElementById("tab-sources");
+  const srcData={};
+  SOURCES.forEach(s=>srcData[s]={count:0,value:0,won:0,score:0});
+  leads.forEach(l=>{
+    if(!srcData[l.source])srcData[l.source]={count:0,value:0,won:0,score:0};
+    srcData[l.source].count++;
+    srcData[l.source].value+=l.value;
+    if(l.stage==="won")srcData[l.source].won++;
+    srcData[l.source].score+=l.score;
+  });
+  const rows=Object.entries(srcData).filter(([,v])=>v.count>0).sort((a,b)=>b[1].value-a[1].value);
+  const maxVal=Math.max(...rows.map(([,v])=>v.value),1);
+  const colors=["var(--cyan)","var(--green)","var(--amber)","var(--violet)","var(--lime)","var(--red)","#fb7185"];
+
+  // Best source
+  const best=rows[0];
+  const totalLeads=leads.length;
+  const totalWon=leads.filter(l=>l.stage==="won").length;
+  const totalVal=leads.filter(l=>l.stage==="won").reduce((a,l)=>a+l.value,0);
+  const avgScore=leads.length?Math.round(leads.reduce((a,l)=>a+l.score,0)/leads.length):0;
+
+  el.innerHTML=`
+    <div class="stats-row" style="margin-bottom:28px">
+      ${[["Best Source",best?best[0]:"—","var(--cyan)","by total pipeline value"],["Total Leads",totalLeads,"var(--violet)","across all sources"],["Jobs Won",totalWon,"var(--green)",`${fmt(totalVal)} revenue`],["Avg Score",avgScore,"var(--amber)","lead quality"]].map(([lb,v,c,s])=>`<div class="scard"><div class="scard-lbl">${lb}</div><div class="scard-val" style="color:${c};font-size:${typeof v==='string'&&v.length>8?"14px":"20px"}">${v}</div><div class="scard-sub">${s}</div></div>`).join("")}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap">
+      <!-- Pipeline Value by Source -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:18px;font-family:'JetBrains Mono',monospace">💰 Pipeline Value by Source</div>
+        <div class="bar-wrap">
+          ${rows.map(([src,v],i)=>`
+            <div class="bar-row">
+              <div class="bar-lbl" style="color:${colors[i%colors.length]}">${src}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${Math.round((v.value/maxVal)*100)}%;background:${colors[i%colors.length]}">${fmt(v.value)}</div>
+              </div>
+              <div class="bar-stat">${v.count} lead${v.count!==1?"s":""}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Lead Quality by Source -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:18px;font-family:'JetBrains Mono',monospace">⭐ Avg Lead Score by Source</div>
+        <div class="bar-wrap">
+          ${rows.map(([src,v],i)=>{
+            const avg=v.count?Math.round(v.score/v.count):0;
+            return`<div class="bar-row">
+              <div class="bar-lbl" style="color:${colors[i%colors.length]}">${src}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${avg}%;background:${scol(avg)}">${avg}</div>
+              </div>
+              <div class="bar-stat">${v.won} won</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Source breakdown table -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:20px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;font-family:'JetBrains Mono',monospace">📋 Full Breakdown</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="color:var(--muted);text-align:left">
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Source</th>
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Leads</th>
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Pipeline</th>
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Won</th>
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Avg Score</th>
+              <th style="padding:8px 12px;font-weight:700;border-bottom:1px solid var(--border)">Rating</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([src,v],i)=>{
+              const avg=v.count?Math.round(v.score/v.count):0;
+              const rating=avg>=80?"🔥 Best":avg>=65?"✅ Good":"⚠️ Low";
+              return`<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:10px 12px;font-weight:700;color:${colors[i%colors.length]}">${src}</td>
+                <td style="padding:10px 12px;color:var(--text)">${v.count}</td>
+                <td style="padding:10px 12px;color:var(--cyan);font-weight:700">${fmt(v.value)}</td>
+                <td style="padding:10px 12px;color:var(--green)">${v.won} jobs</td>
+                <td style="padding:10px 12px;color:${scol(avg)};font-weight:700">${avg}</td>
+                <td style="padding:10px 12px">${rating}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ── DRAWER ────────────────────────────────────────────────────────
+let openLead=null;
+let drawerTab="info";
+
+function openDrawer(id){
+  openLead=leads.find(l=>l.id===id);
+  drawerTab="info";
+  renderDrawer();
+}
+function closeDrawer(){
+  document.getElementById("drawer-root").innerHTML="";
+  openLead=null;
+}
+function setDTab(t){drawerTab=t;renderDrawer();}
+
+function renderDrawer(){
+  if(!openLead)return;
+  const l=openLead;
+  document.getElementById("drawer-root").innerHTML=`
+    <div class="overlay" onclick="closeDrawer()">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-head">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <div style="font-weight:900;font-size:16px;color:var(--text)">${l.name}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">${l.service} · ${l.city}</div>
+            </div>
+            <button onclick="closeDrawer()" style="background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;padding:0 4px">×</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${tag(slbl(l.score),scol(l.score))} ${tag(l.clientType,"var(--violet)")} ${tag(l.urgency,ucol(l.urgency))} ${tag(fmt(l.value),"var(--cyan)")}
+          </div>
+        </div>
+        <div class="drawer-tabs">
+          ${[["info","📋 Info"],["qualify","⚡ Qualify"],["outreach","✉️ Outreach"],["photos","📸 Photos"],["compete","🔍 Pricing"],["review","⭐ Review"]].map(([id,lbl])=>`<button class="drawer-tab ${drawerTab===id?"active":""}" onclick="setDTab('${id}')">${lbl}</button>`).join("")}
+        </div>
+        <div class="drawer-body">
+          ${drawerTab==="info"?renderInfo(l):""}
+          ${drawerTab==="qualify"?renderQualify(l):""}
+          ${drawerTab==="outreach"?renderOutreach(l):""}
+          ${drawerTab==="photos"?renderPhotos(l):""}
+          ${drawerTab==="compete"?renderCompete(l):""}
+          ${drawerTab==="review"?renderReview(l):""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── INFO TAB ─────────────────────────────────────────────────────
+function renderInfo(l){
+  return`
+    <div style="margin-bottom:14px">${ring(l.score,60)}</div>
+    <div style="margin-bottom:16px">
+      ${[["Service",l.service],["Location",l.city],["Phone",l.phone],["Email",l.email],["Client Type",l.clientType],["Source",l.source],["Est. Value",fmt(l.value)],["Urgency",l.urgency]].map(([k,v])=>`<div class="field"><span class="field-k">${k}</span><span class="field-v">${v}</span></div>`).join("")}
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Move Stage</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${STAGES.map(s=>`<button onclick="moveStage(${l.id},'${s.id}')" style="background:${l.stage===s.id?s.color+"20":"transparent"};color:${l.stage===s.id?s.color:"var(--muted)"};border:1px solid ${l.stage===s.id?s.color+"55":"var(--border)"};border-radius:7px;padding:8px 12px;cursor:pointer;font-size:11px;font-weight:700;text-align:left">${s.label}</button>`).join("")}
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Notes</div>
+      <textarea id="notes-input" rows="4" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:12px;resize:vertical;outline:none">${l.notes}</textarea>
+
+```
+  <div style="margin-top:8px"><button class="btn btn-sm" onclick="saveNotes(${l.id})" style="background:var(--green);color:var(--bg)">Save Notes</button></div>
+</div>
+<button class="btn btn-sm btn-outline" onclick="removeLead(${l.id})" style="color:var(--red);border-color:var(--red);background:transparent">Remove Lead</button>
+```
+
+`;
+}
+function moveStage(id,stage){const l=leads.find(x=>x.id===id);if(l){l.stage=stage;openLead=l;updateHeader();renderDrawer();if(currentTab===“pipeline”)renderPipeline();if(currentTab===“sources”)renderSources();}}
+function saveNotes(id){const l=leads.find(x=>x.id===id);const n=document.getElementById(“notes-input”);if(l&&n){l.notes=n.value;openLead=l;}}
+function removeLead(id){leads=leads.filter(l=>l.id!==id);closeDrawer();updateHeader();if(currentTab===“pipeline”)renderPipeline();if(currentTab===“sources”)renderSources();}
+
+// ── PHOTOS TAB ────────────────────────────────────────────────────
+function renderPhotos(l){
+return` <div style="margin-bottom:14px"> <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;font-family:'JetBrains Mono',monospace">Job Site Photos</div> <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Upload photos of the job site, existing damage, or reference images.</div> <input type="file" id="photo-input" multiple accept="image/*" style="display:none" onchange="handlePhotos(${l.id})"/> <button class="btn btn-sm" onclick="document.getElementById('photo-input').click()" style="background:var(--cyan);color:var(--bg);margin-bottom:14px">📸 Upload Photos</button> <div class="photo-grid" id="photo-grid-${l.id}"> ${(l.photos||[]).map(p=>`<img class="photo-thumb" src="${p}" alt="job site"/>`).join("")} ${(l.photos||[]).length===0?`<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--dim);font-size:12px;border:1px dashed var(--border);border-radius:8px">No photos yet. Upload job site images above.</div>`:""} </div> </div> <div> <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Site Notes</div> <textarea id="site-notes-input" rows="5" placeholder="Describe what you saw at the site — scope of work, existing conditions, access issues..." style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:12px;resize:vertical;outline:none">${l.siteNotes||""}</textarea> <div style="margin-top:8px"><button class="btn btn-sm" onclick="saveSiteNotes(${l.id})" style="background:var(--green);color:var(--bg)">Save Site Notes</button></div> </div> `;
+}
+
+function handlePhotos(id){
+const input=document.getElementById(“photo-input”);
+const l=leads.find(x=>x.id===id);
+if(!l||!input.files.length)return;
+const files=Array.from(input.files);
+let loaded=0;
+files.forEach(file=>{
+const reader=new FileReader();
+reader.onload=e=>{
+if(!l.photos)l.photos=[];
+l.photos.push(e.target.result);
+loaded++;
+if(loaded===files.length){openLead=l;renderDrawer();}
+};
+reader.readAsDataURL(file);
+});
+}
+function saveSiteNotes(id){
+const l=leads.find(x=>x.id===id);
+const n=document.getElementById(“site-notes-input”);
+if(l&&n){l.siteNotes=n.value;openLead=l;}
+}
+
+// ── COMPETITOR PRICING TAB ────────────────────────────────────────
+let compState={result:””,busy:false,err:””};
+
+function renderCompete(l){
+const c=compState;
+return` <div style="margin-bottom:16px"> <div style="font-size:13px;color:var(--text);font-weight:700;margin-bottom:6px">🔍 Competitor Pricing Lookup</div> <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:16px">AI researches what competitors typically charge for <strong style="color:var(--text)">${l.service}</strong> in <strong style="color:var(--text)">${l.city}</strong> so you can price confidently.</p> <button class="btn" onclick="doCompete(${l.id})" style="background:var(--lime);color:var(--bg);width:100%" ${c.busy?"disabled":""}> ${c.busy?"Researching market rates...":"🔍 Look Up Competitor Pricing"} </button> </div> ${c.busy?dots():""} ${c.err?`<p style="color:var(--red);font-size:12px">${c.err}</p>`:""} ${c.result?`
+<div class="res-box" style="border-left:3px solid var(--lime)">
+<div style="font-size:10px;color:var(--lime);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-family:'JetBrains Mono',monospace">🔍 Market Rate Research</div>
+<div style="white-space:pre-wrap;font-size:12px;color:var(--text);line-height:1.75">${c.result}</div>
+</div>
+`:""} `;
+}
+
+async function doCompete(id){
+const l=leads.find(x=>x.id===id);if(!l)return;
+compState={result:””,busy:true,err:””};renderDrawer();
+try{
+const r=await aiCall(
+`You are a market research expert for home services contractors.\n\nResearch typical competitor pricing for: ${l.service} in ${l.city}\n\nProvide:\n1. LOW-END price range (budget contractors)\n2. MID-RANGE price range (average market)\n3. HIGH-END price range (premium contractors)\n4. What's included at each tier\n5. One pricing strategy tip for winning this job\n\nBe specific with dollar amounts. Format with clear sections.`,
+“You are a home services market research expert. Provide realistic, specific pricing data based on typical contractor rates.”
+);
+compState={result:r,busy:false,err:””};
+}catch(e){compState={result:””,busy:false,err:“AI unavailable — please try again.”};}
+renderDrawer();
+}
+
+// ── REVIEW REQUEST TAB ────────────────────────────────────────────
+let reviewState={tone:“Friendly”,platform:“Google”,result:””,busy:false,err:””,copied:false};
+
+function renderReview(l){
+const r=reviewState;
+const isWon=l.stage===“won”;
+return` <div style="margin-bottom:16px"> <div style="font-size:13px;color:var(--text);font-weight:700;margin-bottom:6px">⭐ Review Request Generator</div> ${!isWon?`<div style="background:var(--amber-dim);border:1px solid var(--amber)33;border-radius:8px;padding:10px 14px;font-size:12px;color:var(--amber);margin-bottom:14px">⚠️ This lead isn’t marked as Won yet. Move it to Won stage for best results.</div>`:””}
+<p style="color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:16px">AI writes a personalized review request message for <strong style="color:var(--text)">${l.name}</strong> after completing their <strong style="color:var(--text)">${l.service}</strong> job.</p>
+
+```
+  <div style="margin-bottom:12px">
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Review Platform</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${["Google","Yelp","Angi","HomeAdvisor","Facebook"].map(p=>`<button onclick="reviewState.platform='${p}';renderDrawer()" style="background:${r.platform===p?"var(--amber)":"var(--card)"};color:${r.platform===p?"var(--bg)":"var(--muted)"};border:1px solid ${r.platform===p?"var(--amber)":"var(--border)"};border-radius:7px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">${p}</button>`).join("")}
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Tone</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${["Friendly","Professional","Casual","Grateful"].map(t=>`<button onclick="reviewState.tone='${t}';renderDrawer()" style="background:${r.tone===t?"var(--amber)":"var(--card)"};color:${r.tone===t?"var(--bg)":"var(--muted)"};border:1px solid ${r.tone===t?"var(--amber)":"var(--border)"};border-radius:7px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer">${t}</button>`).join("")}
+    </div>
+  </div>
+
+  <button class="btn" onclick="doReview(${l.id})" style="background:var(--amber);color:var(--bg);width:100%;margin-bottom:12px" ${r.busy?"disabled":""}>
+    ${r.busy?"Writing with AI...":"⭐ Generate Review Request"}
+  </button>
+</div>
+${r.busy?dots():""}
+${r.err?`<p style="color:var(--red);font-size:12px">${r.err}</p>`:""}
+${r.result?`
+  <div class="res-box" style="border-left:3px solid var(--amber)">
+    <div style="font-size:10px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-family:'JetBrains Mono',monospace">⭐ Review Request — ${r.platform}</div>
+    <pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--text);line-height:1.75;font-family:'Space Grotesk',sans-serif;margin:0">${r.result.replace(/</g,"&lt;")}</pre>
+    <button onclick="copyReview()" style="margin-top:12px;background:${r.copied?"var(--green-dim)":"var(--amber-dim)"};color:${r.copied?"var(--green)":"var(--amber)"};border:1px solid ${r.copied?"var(--green)":"var(--amber)"}44;border-radius:7px;padding:6px 16px;font-size:11px;font-weight:700;cursor:pointer">
+      ${r.copied?"✓ Copied!":"Copy Message"}
+    </button>
+  </div>
+`:""}
+```
+
+`;
+}
+
+async function doReview(id){
+const l=leads.find(x=>x.id===id);if(!l)return;
+reviewState={…reviewState,result:””,busy:true,err:””,copied:false};renderDrawer();
+try{
+const r=await aiCall(
+`Write a ${reviewState.tone.toLowerCase()} review request message for a home contractor to send to a client.\n\nClient: ${l.name}\nService completed: ${l.service}\nLocation: ${l.city}\nReview platform: ${reviewState.platform}\nClient type: ${l.clientType}\n\nWrite a genuine, personalized message asking them to leave a review on ${reviewState.platform}. Include:\n- Personal thank you for choosing us\n- Reference to the specific job (${l.service})\n- Direct ask for a review\n- Easy call to action\n- Keep it under 150 words\n- Sound human, not robotic\n\nSign off as: The HomePro Team`,
+“You write genuine, warm review request messages for home service contractors. Never sound salesy or desperate.”
+);
+reviewState={…reviewState,result:r,busy:false,err:””};
+}catch(e){reviewState={…reviewState,result:””,busy:false,err:“AI unavailable — please try again.”};}
+renderDrawer();
+}
+
+function copyReview(){
+navigator.clipboard.writeText(reviewState.result).catch(()=>{});
+reviewState.copied=true;renderDrawer();
+setTimeout(()=>{reviewState.copied=false;renderDrawer();},2000);
+}
+
+// ── QUALIFY TAB ───────────────────────────────────────────────────
+let qS={urgency:“Normal”,size:“Medium”,budget:“Unknown”,timeline:“1-3 months”,result:null,busy:false,err:””};
+
+function renderQualify(l){
+const q=qS;
+const[lo,hi]=getRange(l.service);
+return` <div class="res-box" style="margin-bottom:14px"> <div style="font-size:10px;color:var(--muted);margin-bottom:2px">Service value range</div> <div style="color:var(--cyan);font-weight:700;font-size:13px">${fmt(lo)} – ${fmt(hi)}</div> </div> ${["Urgency","Job Size","Budget","Timeline"].map((lbl,i)=>{ const[key,opts]=[["urgency",["Low","Normal","Urgent","Emergency"]],["size",["Small","Medium","Large"]],["budget",["Unknown","Tight","Confirmed"]],["timeline",["ASAP","1-3 months","3-6 months","6+ months"]]][i]; return`<div style="margin-bottom:12px">
+<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;font-family:'JetBrains Mono',monospace">${lbl}</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap">
+${opts.map(o=>`<button class="opt-btn" onclick="setQual('${key}','${o}')" style="background:${q[key]===o?"var(--amber)":"var(--card)"};color:${q[key]===o?"var(--bg)":"var(--muted)"};border-color:${q[key]===o?"var(--amber)":"var(--border)"}">${o}</button>`).join(””)}
+</div>
+</div>`; }).join("")} <button class="btn" onclick="doQualify(${l.id})" style="background:var(--amber);color:var(--bg);width:100%;margin-bottom:12px" ${q.busy?"disabled":""}>${q.busy?"AI Analyzing...":"⚡ Qualify with AI"}</button> ${q.busy?dots():""} ${q.err?`<p style="color:var(--red);font-size:12px">${q.err}</p>`:""} ${q.result?`
+<div class="res-box">
+<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-family:'JetBrains Mono',monospace">Estimated Job Value</div>
+<div style="display:flex;align-items:flex-end;gap:12px">
+<div><div style="font-size:9px;color:var(--muted);margin-bottom:2px">Low</div><div style="font-size:14px;font-weight:800;color:var(--muted)">${fmt(q.result.low)}</div></div>
+<div style="flex:1;text-align:center"><div style="font-size:9px;color:var(--cyan);margin-bottom:2px">Mid Estimate</div><div style="font-size:26px;font-weight:900;color:var(--text)">${fmt(q.result.mid)}</div></div>
+<div style="text-align:right"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">High</div><div style="font-size:14px;font-weight:800;color:var(--green)">${fmt(q.result.high)}</div></div>
+</div>
+</div>
+<div class="res-box" style="display:flex;gap:14px;align-items:center">
+${ring(q.result.qs,58)}
+<div><div style="font-weight:800;color:var(--text);font-size:14px;margin-bottom:4px">${q.result.qs>=80?“🔥 High Priority”:q.result.qs>=60?“✅ Worth Pursuing”:“⚠️ Lower Priority”}</div><div style="font-size:11px;color:var(--muted)">AI qualification score</div></div>
+</div>
+<div class="rec-box"><div style="font-size:10px;color:var(--violet);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">🤖 AI Recommendation</div><p style="color:var(--text);font-size:12px;line-height:1.75;margin:0">${q.result.rec}</p></div>
+`:""} `;
+}
+
+function setQual(key,val){qS[key]=val;renderDrawer();}
+
+async function doQualify(id){
+const l=leads.find(x=>x.id===id);if(!l)return;
+const q=qS;q.busy=true;q.result=null;q.err=””;renderDrawer();
+const[lo,hi]=getRange(l.service);
+const uM={Emergency:1.35,Urgent:1.18,Normal:1,Low:0.88}[q.urgency]||1;
+const sM={Large:1.45,Medium:1,Small:0.72}[q.size]||1;
+const bM={Confirmed:1.12,Unknown:1,Tight:0.78}[q.budget]||1;
+const low=Math.round(lo*sM*bM);
+const high=Math.round(hi*sM*uM*bM);
+const mid=Math.round((low+high)/2);
+const qs=Math.min(98,20+({Emergency:28,Urgent:18,Normal:8,Low:2}[q.urgency]||5)+({Large:22,Medium:12,Small:4}[q.size]||8)+({Confirmed:20,Unknown:6,Tight:2}[q.budget]||5)+({ASAP:18,“1-3 months”:12,“3-6 months”:6,“6+ months”:2}[q.timeline]||6)+Math.round(l.score*0.15));
+try{
+const rec=await aiCall(`Contractor evaluating:\n- ${l.name}, ${l.service}, ${l.clientType}\n- ${l.city}, Score:${l.score}/100\n- Urgency:${q.urgency}, Size:${q.size}, Budget:${q.budget}, Timeline:${q.timeline}, Est:${fmt(mid)}\n\nGive exactly 3 sentences:\n1. Prioritize this? Why?\n2. Best first-contact move.\n3. One risk to watch.`,“You are a tactical business advisor for home service contractors. Be sharp and direct.”);
+q.result={low,mid,high,qs,rec};
+}catch(e){q.err=“AI unavailable — please try again.”;}
+q.busy=false;renderDrawer();
+}
+
+// ── OUTREACH TAB ─────────────────────────────────────────────────
+let oS={tone:“Professional”,view:“email”,email:””,sms:””,busy:false,err:””,copied:””};
+
+function renderOutreach(l){
+const o=oS;
+return` <div style="margin-bottom:14px"> <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Tone</div> <div style="display:flex;gap:6px;flex-wrap:wrap"> ${["Professional","Friendly","Urgent","Casual"].map(t=>`<button onclick=“oS.tone=’${t}’;renderDrawer()” style=“background:${o.tone===t?“var(–violet)”:“var(–card)”};color:${o.tone===t?”#fff”:“var(–muted)”};border:1px solid ${o.tone===t?“var(–violet)”:“var(–border)”};border-radius:7px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer”>${t}</button>`).join("")} </div> </div> <button class="btn" onclick="doOutreach(${l.id})" style="background:var(--violet);color:#fff;width:100%;margin-bottom:12px" ${o.busy?"disabled":""}>${o.busy?"Writing with AI...":"🤖 Generate Email + Text"}</button> ${o.busy?dots():""} ${o.err?`<p style="color:var(--red);font-size:12px">${o.err}</p>`:""} ${(o.email||o.sms)?`
+<div style="display:flex;margin-bottom:10px;background:var(--surface);border-radius:8px;overflow:hidden;width:fit-content;border:1px solid var(--border)">
+${[[“email”,“📧 Email”],[“sms”,“💬 Text”]].map(([id,lbl])=>`<button onclick="oS.view='${id}';renderDrawer()" style="background:${o.view===id?"var(--violet-dim)":"transparent"};color:${o.view===id?"var(--violet)":"var(--muted)"};border:none;padding:8px 18px;cursor:pointer;font-size:11px;font-weight:700;border-bottom:${o.view===id?"2px solid var(--violet)":"2px solid transparent"}">${lbl}</button>`).join(””)}
+</div>
+${o.view===“email”&&o.email?`<div class="res-box"> <pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--text);line-height:1.75;font-family:'Space Grotesk',sans-serif;margin:0">${o.email.replace(/</g,"&lt;")}</pre> <button onclick="copyOut('email')" style="margin-top:10px;background:${o.copied==="email"?"var(--green-dim)":"var(--cyan-dim)"};color:${o.copied==="email"?"var(--green)":"var(--cyan)"};border:1px solid ${o.copied==="email"?"var(--green)":"var(--cyan)"}44;border-radius:7px;padding:6px 16px;font-size:11px;font-weight:700;cursor:pointer">${o.copied==="email"?"✓ Copied!":"Copy Email"}</button> </div>`:””}
+${o.view===“sms”&&o.sms?`<div class="res-box"> <p style="font-size:13px;color:var(--text);line-height:1.7;margin:0">${o.sms}</p> <div style="font-size:10px;color:var(--muted);margin-top:6px">${o.sms.length} chars</div> <button onclick="copyOut('sms')" style="margin-top:10px;background:${o.copied==="sms"?"var(--green-dim)":"var(--cyan-dim)"};color:${o.copied==="sms"?"var(--green)":"var(--cyan)"};border:1px solid ${o.copied==="sms"?"var(--green)":"var(--cyan)"}44;border-radius:7px;padding:6px 16px;font-size:11px;font-weight:700;cursor:pointer">${o.copied==="sms"?"✓ Copied!":"Copy Text"}</button> </div>`:””}
+`:""} `;
+}
+
+async function doOutreach(id){
+const l=leads.find(x=>x.id===id);if(!l)return;
+oS={…oS,busy:true,err:””,email:””,sms:””};renderDrawer();
+const ctx=`Lead: ${l.name} | Service: ${l.service} | Type: ${l.clientType} | Location: ${l.city} | Est. Value: ${fmt(l.value)} | Urgency: ${l.urgency}`;
+try{
+const[em,tx]=await Promise.all([
+aiCall(`Write a ${oS.tone.toLowerCase()} cold outreach EMAIL for a home contractor.\n${ctx}\n\nFormat:\nSubject: [subject line]\n\n[3-4 short paragraphs]\n\nSigned: The HomePro Team\n\nNo placeholders. Ready to send.`,“You write concise genuine sales emails for home service contractors. No fluff.”),
+aiCall(`Write a ${oS.tone.toLowerCase()} cold SMS under 160 chars.\n${ctx}\nMention the service. Include a call to action. Sound human.`,“You write brief genuine SMS outreach for home service contractors.”),
+]);
+oS={…oS,email:em,sms:tx,busy:false,err:””};
+}catch(e){oS={…oS,busy:false,err:“AI unavailable — please try again.”};}
+renderDrawer();
+}
+
+function copyOut(key){
+navigator.clipboard.writeText(key===“email”?oS.email:oS.sms).catch(()=>{});
+oS.copied=key;renderDrawer();
+setTimeout(()=>{oS.copied=””;renderDrawer();},2000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+renderFinder();
+updateHeader();
+</script>
+
+</body>
+</html>
